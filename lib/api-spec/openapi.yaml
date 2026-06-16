@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Restaurant website API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: menu
+    description: Menu items
+  - name: specials
+    description: Daily specials
+  - name: orders
+    description: Pickup orders
+  - name: leads
+    description: Lead collection
+  - name: feedback
+    description: Customer feedback
+  - name: loyalty
+    description: Loyalty program
+  - name: festival
+    description: Festival templates
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,576 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Menu ──────────────────────────────────────────────────────────────────
+  /menu:
+    get:
+      operationId: getMenuItems
+      tags: [menu]
+      summary: List all menu items
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: vegetarian
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Menu items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+    post:
+      operationId: createMenuItem
+      tags: [menu]
+      summary: Create menu item (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+
+  /menu/{id}:
+    get:
+      operationId: getMenuItem
+      tags: [menu]
+      summary: Get menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Menu item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+    patch:
+      operationId: updateMenuItem
+      tags: [menu]
+      summary: Update menu item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+    delete:
+      operationId: deleteMenuItem
+      tags: [menu]
+      summary: Delete menu item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /menu/categories:
+    get:
+      operationId: getMenuCategories
+      tags: [menu]
+      summary: Get all menu categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  # ── Specials ──────────────────────────────────────────────────────────────
+  /specials/today:
+    get:
+      operationId: getTodaySpecial
+      tags: [specials]
+      summary: Get today's special
+      responses:
+        "200":
+          description: Today's special
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodaySpecial"
+    put:
+      operationId: updateTodaySpecial
+      tags: [specials]
+      summary: Update today's special (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodaySpecialInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodaySpecial"
+
+  # ── Orders ────────────────────────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: getOrders
+      tags: [orders]
+      summary: List orders (admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place a pickup order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/summary:
+    get:
+      operationId: getOrderSummary
+      tags: [orders]
+      summary: Get orders summary stats (admin)
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderSummary"
+
+  # ── Leads ─────────────────────────────────────────────────────────────────
+  /leads:
+    get:
+      operationId: getLeads
+      tags: [leads]
+      summary: List leads (admin)
+      responses:
+        "200":
+          description: Leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Submit lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Lead saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete lead (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  # ── Feedback ──────────────────────────────────────────────────────────────
+  /feedback:
+    get:
+      operationId: getFeedback
+      tags: [feedback]
+      summary: List feedback (admin)
+      responses:
+        "200":
+          description: Feedback
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Feedback"
+    post:
+      operationId: submitFeedback
+      tags: [feedback]
+      summary: Submit customer feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Feedback saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+
+  /feedback/{id}:
+    delete:
+      operationId: deleteFeedback
+      tags: [feedback]
+      summary: Delete feedback (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  # ── Loyalty ───────────────────────────────────────────────────────────────
+  /loyalty:
+    get:
+      operationId: getLoyaltyMembers
+      tags: [loyalty]
+      summary: List loyalty members (admin)
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoyaltyMember"
+    post:
+      operationId: registerLoyaltyMember
+      tags: [loyalty]
+      summary: Register for loyalty program
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoyaltyMemberInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoyaltyMember"
+
+  /loyalty/{id}:
+    patch:
+      operationId: updateLoyaltyMember
+      tags: [loyalty]
+      summary: Update loyalty member points (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoyaltyMemberUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoyaltyMember"
+
+  /loyalty/lookup/{phone}:
+    get:
+      operationId: lookupLoyaltyMember
+      tags: [loyalty]
+      summary: Look up loyalty member by phone
+      parameters:
+        - name: phone
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoyaltyMember"
+
+  # ── Festival Templates ────────────────────────────────────────────────────
+  /festival-templates:
+    get:
+      operationId: getFestivalTemplates
+      tags: [festival]
+      summary: List festival templates
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FestivalTemplate"
+    post:
+      operationId: createFestivalTemplate
+      tags: [festival]
+      summary: Create festival template (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FestivalTemplateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FestivalTemplate"
+
+  /festival-templates/{id}:
+    patch:
+      operationId: updateFestivalTemplate
+      tags: [festival]
+      summary: Update festival template (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FestivalTemplateUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FestivalTemplate"
+    delete:
+      operationId: deleteFestivalTemplate
+      tags: [festival]
+      summary: Delete festival template (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  # ── Admin ─────────────────────────────────────────────────────────────────
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCredentials"
+      responses:
+        "200":
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResult"
+        "401":
+          description: Unauthorized
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get dashboard stats for admin
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/hours:
+    get:
+      operationId: getBusinessHours
+      tags: [admin]
+      summary: Get business hours
+      responses:
+        "200":
+          description: Hours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessHours"
+    put:
+      operationId: updateBusinessHours
+      tags: [admin]
+      summary: Update business hours (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessHoursInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessHours"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +619,410 @@ components:
       required:
         - status
 
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    # ── Menu ──────────────────────────────────────────────────────────────
+    MenuItem:
+      type: object
+      required: [id, name, price, category, isVegetarian, isAvailable, isPopular]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+        isPopular:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    MenuItemInput:
+      type: object
+      required: [name, price, category, isVegetarian]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: string
+        isVegetarian:
+          type: boolean
+        isPopular:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    MenuItemUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        imageUrl:
+          type: string
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+        isPopular:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    # ── Specials ──────────────────────────────────────────────────────────
+    TodaySpecial:
+      type: object
+      required: [id, name, price, description, isActive]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        originalPrice:
+          type: ["number", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        badgeText:
+          type: string
+        isActive:
+          type: boolean
+        updatedAt:
+          type: string
+
+    TodaySpecialInput:
+      type: object
+      required: [name, price, description]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        originalPrice:
+          type: number
+        imageUrl:
+          type: string
+        badgeText:
+          type: string
+        isActive:
+          type: boolean
+
+    # ── Orders ────────────────────────────────────────────────────────────
+    OrderItem:
+      type: object
+      required: [menuItemId, name, quantity, price]
+      properties:
+        menuItemId:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: integer
+        price:
+          type: number
+
+    Order:
+      type: object
+      required: [id, customerName, phone, items, totalAmount, pickupTime, status, createdAt]
+      properties:
+        id:
+          type: integer
+        customerName:
+          type: string
+        phone:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        totalAmount:
+          type: number
+        pickupTime:
+          type: string
+        specialInstructions:
+          type: ["string", "null"]
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    OrderInput:
+      type: object
+      required: [customerName, phone, items, pickupTime]
+      properties:
+        customerName:
+          type: string
+        phone:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        pickupTime:
+          type: string
+        specialInstructions:
+          type: string
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    OrderSummary:
+      type: object
+      required: [totalOrders, pendingOrders, completedOrders, totalRevenue, todayOrders]
+      properties:
+        totalOrders:
+          type: integer
+        pendingOrders:
+          type: integer
+        completedOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        todayOrders:
+          type: integer
+
+    # ── Leads ─────────────────────────────────────────────────────────────
+    Lead:
+      type: object
+      required: [id, name, phone, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: ["string", "null"]
+        offerShown:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LeadInput:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        offerShown:
+          type: string
+
+    # ── Feedback ──────────────────────────────────────────────────────────
+    Feedback:
+      type: object
+      required: [id, name, rating, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        rating:
+          type: integer
+        comment:
+          type: ["string", "null"]
+        suggestions:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    FeedbackInput:
+      type: object
+      required: [name, rating]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        suggestions:
+          type: string
+
+    # ── Loyalty ───────────────────────────────────────────────────────────
+    LoyaltyMember:
+      type: object
+      required: [id, name, phone, points, totalVisits, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        birthday:
+          type: ["string", "null"]
+        points:
+          type: integer
+        totalVisits:
+          type: integer
+        createdAt:
+          type: string
+
+    LoyaltyMemberInput:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        birthday:
+          type: string
+
+    LoyaltyMemberUpdate:
+      type: object
+      properties:
+        points:
+          type: integer
+        totalVisits:
+          type: integer
+
+    # ── Festival Templates ────────────────────────────────────────────────
+    FestivalTemplate:
+      type: object
+      required: [id, festival, message, createdAt]
+      properties:
+        id:
+          type: integer
+        festival:
+          type: string
+        message:
+          type: string
+        emoji:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    FestivalTemplateInput:
+      type: object
+      required: [festival, message]
+      properties:
+        festival:
+          type: string
+        message:
+          type: string
+        emoji:
+          type: string
+        isActive:
+          type: boolean
+
+    FestivalTemplateUpdate:
+      type: object
+      properties:
+        festival:
+          type: string
+        message:
+          type: string
+        emoji:
+          type: string
+        isActive:
+          type: boolean
+
+    # ── Admin ─────────────────────────────────────────────────────────────
+    AdminCredentials:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+
+    AdminLoginResult:
+      type: object
+      required: [success, token]
+      properties:
+        success:
+          type: boolean
+        token:
+          type: string
+
+    AdminStats:
+      type: object
+      required: [totalLeads, totalFeedback, totalLoyaltyMembers, totalOrders, pendingOrders, averageRating]
+      properties:
+        totalLeads:
+          type: integer
+        totalFeedback:
+          type: integer
+        totalLoyaltyMembers:
+          type: integer
+        totalOrders:
+          type: integer
+        pendingOrders:
+          type: integer
+        averageRating:
+          type: number
+
+    BusinessHours:
+      type: object
+      required: [id, hours, updatedAt]
+      properties:
+        id:
+          type: integer
+        hours:
+          type: object
+        updatedAt:
+          type: string
+
+    BusinessHoursInput:
+      type: object
+      required: [hours]
+      properties:
+        hours:
+          type: object

@@ -1,0 +1,44 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "CqvhUml55H_rEMxwKsRtJ"
+uri = "file://artifacts/restaurant/src/assets/images/gallery-1.png"
+type = "image"
+title = "Butter chicken rich curry"
+
+[[generated]]
+id = "RVaewZxOg01MelSFuw6Zw"
+uri = "file://artifacts/restaurant/src/assets/images/gallery-2.png"
+type = "image"
+title = "Fresh garlic naan bread"
+
+[[generated]]
+id = "nxcSM5OYb6BQjD-Clcph4"
+uri = "file://artifacts/restaurant/src/assets/images/gallery-3.png"
+type = "image"
+title = "Aromatic chicken biryani"
+
+[[generated]]
+id = "B_wyCY0rb8oKPwXmZ0o7x"
+uri = "file://artifacts/restaurant/src/assets/images/gallery-4.png"
+type = "image"
+title = "Crispy golden samosas"
+
+[[generated]]
+id = "oEZnuz6IbzAXSkqfqqhGa"
+uri = "file://artifacts/restaurant/src/assets/images/gallery-5.png"
+type = "image"
+title = "Palak paneer curry"
+
+[[generated]]
+id = "krOfwA6av0FakRdG3cI4y"
+uri = "file://artifacts/restaurant/src/assets/images/hero-bg.png"
+type = "image"
+title = "Warm restaurant interior"
+
+[[generated]]
+id = "OaULdhNCGbEqpGICFlOT2"
+uri = "file://artifacts/restaurant/src/assets/images/special.png"
+type = "image"
+title = "Today special dish"
